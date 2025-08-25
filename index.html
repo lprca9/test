@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>عزّام – مساعد المستشفى الذكي | عرض تنفيذي</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+  <style>
+    :root{
+      /* هوية قريبة من الصحة القابضة + لمسة تركواز */
+      --bg-deep:#0a1b1b;        /* خلفية عميقة */
+      --bg:#0f2222;             /* خلفية عامة */
+      --card:#132a2a;           /* بطاقات */
+      --soft:#1a3434;           /* ظل فاتح */
+      --text:#e9f6f4;           /* نص أساسي */
+      --muted:#b7cbc7;          /* نص ثانوي */
+      --accent:#009CA6;         /* تركواز */
+      --accent-2:#00664F;       /* أخضر الصحة */
+      --gold:#C9A227;           /* لمسة ذهبية */
+      --red:#ff5757;            /* تحذير */
+      --ok:#24c49a;             /* نجاح */
+      --gradient: radial-gradient(1200px 600px at 80% -10%, rgba(0,156,166,.18), transparent 60%),
+                  radial-gradient(1000px 500px at 10% 120%, rgba(201,162,39,.12), transparent 60%),
+                  linear-gradient(180deg, #0b2020 0%, #0a1b1b 100%);
+      --radius-xl:22px;
+      --radius-lg:16px;
+      --radius-md:12px;
+      --radius-sm:10px;
+      --shadow-1:0 10px 30px rgba(0,0,0,.25);
+      --shadow-2:0 8px 20px rgba(0,0,0,.2), inset 0 0 0 1px rgba(255,255,255,.04);
+      --shadow-glow:0 0 0 2px rgba(0,156,166,.25), 0 0 50px rgba(0,156,166,.2);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:'Tajawal','IBM Plex Sans Arabic',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:var(--gradient);
+      color:var(--text);
+      overflow-x:hidden;
+    }
+
+    /* ======= NAVBAR ======= */
+    .nav{
+      position:sticky; top:0; z-index:1000;
+      backdrop-filter: blur(10px);
+      background:rgba(15,34,34,.65);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav-wrap{
+      max-width:1300px; margin:0 auto; padding:14px 18px;
+      display:flex; align-items:center; gap:14px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+    }
+    .logo-dot{
+      width:36px; height:36px; border-radius:12px;
+      background: conic-gradient(from 200deg, var(--accent), var(--accent-2), #28c1bb, var(--accent));
+      box-shadow: var(--shadow-2);
+    }
+    .brand h1{
+      margin:0; font-size:18px; letter-spacing:.2px; font-weight:800;
+      display:flex; align-items:center; gap:8px;
+    }
+    .brand h1 span{ color:var(--accent); }
+    .nav-spacer{flex:1}
+    .nav-actions{
+      display:flex; gap:10px; align-items:center;
+    }
+    .btn{
+      border:1px solid rgba(255,255,255,.12);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.04));
+      color:var(--text); padding:10px 14px; border-radius:12px;
+      font-weight:600; cursor:pointer; transition:.2s ease; box-shadow:var(--shadow-2);
+    }
+    .btn:hover{ transform:translateY(-1px); border-color:rgba(255,255,255,.25) }
+    .btn.primary{
+      border-color:transparent; background:linear-gradient(180deg, var(--accent), #00b7c1);
+      color:#002022; box-shadow:0 8px 20px rgba(0,156,166,.35);
+    }
+    .btn.ghost{ background:transparent; }
+    .pill{
+      padding:6px 10px; border-radius:999px; font-size:12px; letter-spacing:.3px;
+      border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.03);
+    }
+
+    /* ======= HERO ======= */
+    .hero{
+      max-width:1300px; margin:28px auto 0; padding:28px 18px 8px;
+      display:grid; grid-template-columns:1.2fr .8fr; gap:24px;
+    }
+    @media(max-width:1024px){ .hero{grid-template-columns:1fr} }
+    .hero-card{
+      border-radius:var(--radius-xl); padding:34px; position:relative; overflow:hidden;
+      background:linear-gradient(180deg, rgba(0,156,166,.08), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.07);
+      box-shadow:var(--shadow-1);
+      isolation:isolate;
+    }
+    .hero-card::after{
+      content:""; position:absolute; inset:-30%; background:radial-gradient(600px 200px at 15% 0%, rgba(0,156,166,.25), transparent),
+                                                  radial-gradient(800px 220px at 100% 100%, rgba(201,162,39,.18), transparent);
+      z-index:-1; filter:blur(10px); opacity:.6;
+    }
+    .hero h2{ margin:0 0 10px; font-size:38px; font-weight:800; line-height:1.2 }
+    .tagline{ color:var(--muted); font-size:16.5px; margin-bottom:20px }
+    .hero-kpis{
+      display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px;
+    }
+    @media(max-width:720px){ .hero-kpis{grid-template-columns:1fr 1fr} }
+    .kpi{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:16px; text-align:center;
+      position:relative; overflow:hidden;
+    }
+    .kpi h3{ margin:0; font-size:28px; font-weight:800 }
+    .kpi p{ margin:8px 0 0; color:var(--muted); font-size:13.5px }
+    .kpi .spark{
+      position:absolute; inset:auto auto 10px 10px; width:70px; height:22px; border-radius:6px;
+      background:linear-gradient(90deg, rgba(0,156,166,.18), rgba(255,255,255,.06));
+      filter:blur(1px);
+    }
+
+    .engine-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08); border-radius:var(--radius-xl);
+      padding:26px; display:flex; flex-direction:column; gap:14px; box-shadow:var(--shadow-1);
+    }
+    .engine-badges{ display:flex; flex-wrap:wrap; gap:8px }
+    .engine-badges .pill{ border-color:rgba(0,156,166,.35); background:rgba(0,156,166,.08); color:#bff6f1 }
+
+    .list{ display:flex; flex-direction:column; gap:10px; margin:0; padding:0; list-style:none }
+    .list li{
+      display:grid; grid-template-columns:24px 1fr; align-items:flex-start; gap:10px; padding:8px 10px;
+      border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.05);
+    }
+    .list i{ color:var(--accent); margin-top:2px }
+
+    /* ======= MAIN SECTIONS ======= */
+    section{ max-width:1300px; margin:22px auto; padding:0 18px }
+    .section-title{
+      display:flex; align-items:center; gap:10px; margin:18px 0 14px;
+      font-size:22px; font-weight:800; letter-spacing:.2px;
+    }
+    .section-title .dot{
+      width:12px; height:12px; border-radius:4px; background:linear-gradient(180deg,var(--accent),#23d2cd);
+      box-shadow:0 0 0 4px rgba(0,156,166,.12);
+    }
+
+    .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px }
+    @media(max-width:1100px){ .grid-3{grid-template-columns:1fr 1fr} }
+    @media(max-width:720px){ .grid-3{grid-template-columns:1fr} }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.07); border-radius:var(--radius-lg);
+      padding:18px; box-shadow:var(--shadow-2);
+      transition:.22s ease; position:relative; overflow:hidden;
+    }
+    .card:hover{ transform: translateY(-3px); box-shadow:var(--shadow-glow) }
+
+    .callout{
+      padding:14px; border-left:3px solid var(--accent);
+      background:linear-gradient(90deg, rgba(0,156,166,.12), rgba(255,255,255,.02));
+      border-radius:12px; color:#cfeeed; font-weight:600
+    }
+
+    /* ======= ARCHITECTURE ======= */
+    .arch-wrap{
+      display:grid; grid-template-columns:1.2fr 1fr; gap:16px;
+    }
+    @media(max-width:1100px){ .arch-wrap{grid-template-columns:1fr} }
+    .diagram{
+      padding:18px; border-radius:var(--radius-lg);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .row{ display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px }
+    .box{
+      flex:1; min-width:210px; background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:12px 14px;
+    }
+    .arrow{
+      align-self:center; font-size:18px; opacity:.8; padding:0 6px;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px;
+      background:rgba(0,156,166,.12); border:1px solid rgba(0,156,166,.32);
+      color:#bdf2ee; font-size:12.5px; margin:2px 4px 0 0;
+    }
+
+    /* ======= ROADMAP / TIMELINE ======= */
+    .timeline{
+      display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
+    }
+    @media(max-width:1100px){ .timeline{grid-template-columns:1fr 1fr} }
+    @media(max-width:720px){ .timeline{grid-template-columns:1fr} }
+    .step{
+      position:relative; padding:16px; border-radius:14px; background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .step .num{
+      position:absolute; inset:12px auto auto 12px; width:28px; height:28px; border-radius:8px;
+      background:linear-gradient(180deg, var(--gold), #e6cf87); color:#332a05; display:grid; place-items:center; font-weight:800; font-size:13px
+    }
+
+    /* ======= METRICS ======= */
+    .metric{
+      display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:center; padding:10px 12px;
+      border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .bar{
+      height:10px; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden; position:relative;
+    }
+    .bar > span{
+      position:absolute; inset:0 auto 0 0; width:0%; background:linear-gradient(90deg, var(--accent), #2ce0dc);
+      border-radius:999px; transition:width 1.4s cubic-bezier(.2,.9,.2,1);
+      box-shadow:0 0 20px rgba(0,156,166,.35);
+    }
+
+    /* ======= DEMO / CHAT ======= */
+    .demo{
+      display:grid; grid-template-columns:1.3fr .7fr; gap:16px;
+    }
+    @media(max-width:1100px){ .demo{grid-template-columns:1fr} }
+    .chat{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:14px;
+      display:flex; flex-direction:column; gap:10px; height:360px; overflow:auto;
+    }
+    .bubble{
+      max-width:78%; padding:10px 12px; border-radius:12px; line-height:1.7; font-size:14.5px;
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08);
+      box-shadow:0 4px 12px rgba(0,0,0,.15);
+    }
+    .bubble.me{
+      align-self:flex-end; background:linear-gradient(180deg, var(--accent), #2dd8cf); color:#003131; font-weight:700;
+    }
+    .input-row{ display:flex; gap:10px }
+    .input{
+      flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+      border-radius:12px; padding:12px 14px; color:var(--text); outline:none;
+    }
+
+    /* ======= RISK & GOVERNANCE ======= */
+    .risk{
+      display:grid; grid-template-columns:1fr 1fr; gap:16px;
+    }
+    @media(max-width:1100px){ .risk{grid-template-columns:1fr} }
+
+    /* ======= FOOTER ======= */
+    footer{
+      margin-top:26px; padding:26px 18px; border-top:1px solid rgba(255,255,255,.07);
+      background:rgba(10,27,27,.7);
+    }
+    .footer-wrap{ max-width:1300px; margin:0 auto; display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:space-between }
+    .mini{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center; color:var(--muted); font-size:13px
+    }
+    .mini .dot-s{
+      width:8px; height:8px; border-radius:3px; background:var(--accent); box-shadow:0 0 0 3px rgba(0,156,166,.12)
+    }
+
+    /* ======= FLOATING WIDGET (Azzam) ======= */
+    .widget{
+      position:fixed; inset:auto 18px 18px auto; z-index:9999; display:flex; flex-direction:column; align-items:flex-end; gap:10px;
+    }
+    .widget .panel{
+      width:360px; max-width:calc(100vw - 36px);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:12px; box-shadow:var(--shadow-1);
+      display:none;
+    }
+    .widget.open .panel{ display:block }
+    .widget .fab{
+      width:58px; height:58px; border-radius:16px; display:grid; place-items:center;
+      background:linear-gradient(180deg, var(--accent), #28d6cf); color:#013332; font-size:24px; font-weight:900;
+      border:1px solid rgba(255,255,255,.08); box-shadow:var(--shadow-glow); cursor:pointer; transition:.2s;
+    }
+    .widget .fab:hover{ transform: translateY(-2px) }
+
+    .panel h4{ margin:0 0 10px; font-weight:800; display:flex; align-items:center; gap:8px }
+    .panel small{ color:var(--muted) }
+    .panel .chat-mini{
+      display:flex; flex-direction:column; gap:8px; height:260px; overflow:auto; margin:8px 0 10px;
+      background:rgba(0,0,0,.15); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:10px;
+    }
+    .mini-input-row{ display:flex; gap:8px }
+    .mini-input{ flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:10px; color:var(--text) }
+
+    /* ======= UTIL ======= */
+    .hidden{ display:none !important }
+    .row-cols{ display:grid; grid-template-columns:1fr 1fr; gap:16px }
+    @media(max-width:900px){ .row-cols{grid-template-columns:1fr} }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:13px; color:#9ad3cc }
+    .divider{ height:1px; background:linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); margin:12px 0 }
+    .fade-in{ animation:fadeIn .6s ease both }
+    @keyframes fadeIn{ from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none} }
+
+    /* ======= PRINT ======= */
+    @media print{
+      .nav,.widget,.btn.print-hide{ display:none !important }
+      body{ background:#fff; color:#000 }
+      .card,.hero-card,.engine-card,.diagram,.chat,.panel{ box-shadow:none; background:#fff; border:1px solid #ddd }
+      a{ color:#000 }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======= NAV ======= -->
+  <nav class="nav">
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="logo-dot" aria-hidden="true"></div>
+        <h1><span>عزّام</span> – مساعد المستشفى الذكي</h1>
+        <span class="pill" title="Hybrid Engine">
+          <i class="fa-solid fa-bolt"></i> Humain (أساسي) + GPT (داعم)
+        </span>
+      </div>
+      <div class="nav-spacer"></div>
+      <div class="nav-actions">
+        <button class="btn ghost" id="langToggle" aria-label="تبديل اللغة">EN</button>
+        <button class="btn" onclick="window.scrollTo({top:document.querySelector('#demo').offsetTop-70,behavior:'smooth'})">
+          <i class="fa-solid fa-rocket"></i> تجربة سريعة
+        </button>
+        <button class="btn primary print-hide" onclick="window.print()">
+          <i class="fa-solid fa-file-pdf"></i> طباعة/حفظ PDF
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======= HERO ======= -->
+  <header class="hero">
+    <div class="hero-card fade-in">
+      <h2 id="heroTitle">عزّام – واجهة موحّدة للإجابات الإدارية والطبية الموثوقة</h2>
+      <p class="tagline" id="heroTag">
+        محرك سعودي (هيوماين) متكامل مع مصادر طبية موثوقة (OpenEvidence) وتكامل داعم مع GPT،
+        لرفع كفاءة الخدمة وتقليل الضغط وتحسين تجربة المريض والموظف.
+      </p>
+
+      <div class="callout" id="heroCallout">
+        إطلاق تجريبي داخلي خلال 90 يومًا مع لوحة مؤشرات تنفيذية ومراجعات أسبوعية لضمان الدقة والحوكمة.
+      </div>
+
+      <div class="hero-kpis">
+        <div class="kpi">
+          <h3><span class="count" data-to="2">0</span><span> ثانية</span></h3>
+          <p id="kpi1">زمن الاستجابة المستهدف</p>
+          <div class="spark"></div>
+        </div>
+        <div class="kpi">
+          <h3><span class="count" data-to="40">0</span><span>%</span></h3>
+          <p id="kpi2">خفض الاستفسارات المتكررة</p>
+          <div class="spark"></div>
+        </div>
+        <div class="kpi">
+          <h3><span class="count" data-to="85">0</span><span>%</span></h3>
+          <p id="kpi3">رضا المستخدمين المستهدف</p>
+          <div class="spark"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="engine-card fade-in">
+      <div class="section-title" style="margin-top:0">
+        <div class="dot"></div>
+        <div id="engineTitle">المحركات والتكاملات</div>
+      </div>
+      <div class="engine-badges">
+        <span class="pill"><i class="fa-solid fa-flag"></i> Humain – محرك سعودي أساسي</span>
+        <span class="pill"><i class="fa-solid fa-layer-group"></i> GPT – تكامل داعم (Hybrid)</span>
+        <span class="pill"><i class="fa-solid fa-shield-heart"></i> OpenEvidence – معرفة طبية</span>
+        <span class="pill"><i class="fa-solid fa-language"></i> 5 لغات (مرحلة لاحقة)</span>
+      </div>
+      <ul class="list">
+        <li><i class="fa-solid fa-circle-nodes"></i><span id="engine1">مسار إداري يجيب على سياسات الإجازات والعقود والنماذج ومباشرة الموظف.</span></li>
+        <li><i class="fa-solid fa-stethoscope"></i><span id="engine2">مسار طبي يقدّم معلومات عامة موثوقة (لا تشخيص فردي).</span></li>
+        <li><i class="fa-solid fa-user-shield"></i><span id="engine3">حوكمة صارمة: لا بيانات صحية شخصية في المرحلة الأولى + إخلاء مسؤولية طبي.</span></li>
+        <li><i class="fa-solid fa-diagram-project"></i><span id="engine4">هندسة معيارية تسمح بالتوسع (موعدي والأنظمة الداخلية لاحقًا).</span></li>
+      </ul>
+      <div class="divider"></div>
+      <div class="mini">
+        <span class="dot-s"></span>
+        <span id="engineFoot">تم إعداد واجهة العرض لتتماشى مع هوية "الصحة القابضة" وتوجهات التحول الصحي.</span>
+      </div>
+    </aside>
+  </header>
+
+  <!-- ======= المشكلة / الحل ======= -->
+  <section id="problem">
+    <div class="section-title"><div class="dot"></div><div id="probTitle">المشكلة الحالية</div></div>
+    <div class="grid-3">
+      <div class="card">
+        <h3 id="p1h">تكرار الأسئلة</h3>
+        <p id="p1">تتكرر استفسارات الموظفين والمرضى عن نفس المعلومات، ما يستهلك وقت الفرق ويشتت القنوات.</p>
+      </div>
+      <div class="card">
+        <h3 id="p2h">تفاوت الدقة والسرعة</h3>
+        <p id="p2">مصادر متفرقة وإجابات غير موحّدة تؤثر على جودة الخدمة والرضا.</p>
+      </div>
+      <div class="card">
+        <h3 id="p3h">ضغط تشغيلي</h3>
+        <p id="p3">تكدس الاتصالات والبريد على الأسئلة المتكررة بدلًا من الحالات ذات الأولوية.</p>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:18px"><div class="dot"></div><div id="solTitle">الحل المقترح</div></div>
+    <div class="grid-3">
+      <div class="card">
+        <h3 id="s1h">مساعد ذكي موحّد</h3>
+        <p id="s1">واجهة واحدة تحوّل أي سؤال إلى إجابة موثوقة فوريًا (إداري + طبي).</p>
+      </div>
+      <div class="card">
+        <h3 id="s2h">محرك سعودي + تكامل داعم</h3>
+        <p id="s2">Humain كمحرك أساسي، مع تكامل داعم GPT لضمان جودة الفهم اللغوي والتغطية.</p>
+      </div>
+      <div class="card">
+        <h3 id="s3h">قياس وتحسين مستمر</h3>
+        <p id="s3">لوحة مؤشرات تنفيذية، وتجارب مغلقة، وتحديثات أسبوعية للمعرفة.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= المعمارية ======= -->
+  <section id="arch">
+    <div class="section-title"><div class="dot"></div><div id="archTitle">المعمارية (مختصرة)</div></div>
+    <div class="arch-wrap">
+      <div class="diagram">
+        <div class="row">
+          <div class="box">
+            <strong id="uiLayer">واجهة المستخدم</strong>
+            <div class="chip"><i class="fa-solid fa-globe"></i> RTL + دعم 5 لغات</div>
+            <div class="chip"><i class="fa-solid fa-id-badge"></i> ملفات تعريف استخدام مجهّلة</div>
+          </div>
+          <div class="arrow"><i class="fa-solid fa-arrow-left-long"></i></div>
+          <div class="box">
+            <strong id="route">موجه الأسئلة (Router)</strong>
+            <div class="chip"><i class="fa-solid fa-wand-magic-sparkles"></i> تصنيف: إداري / طبي</div>
+            <div class="chip"><i class="fa-solid fa-triangle-exclamation"></i> حساس؟ → تحويل للخط البشري</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="box">
+            <strong id="admin">المسار الإداري</strong>
+            <div class="chip"><i class="fa-solid fa-flag"></i> Humain (أساسي)</div>
+            <div class="chip"><i class="fa-solid fa-layer-group"></i> GPT (داعم)</div>
+            <div class="chip"><i class="fa-solid fa-database"></i> قاعدة معرفة داخلية</div>
+          </div>
+          <div class="arrow"><i class="fa-solid fa-arrows-left-right"></i></div>
+          <div class="box">
+            <strong id="medical">المسار الطبي</strong>
+            <div class="chip"><i class="fa-solid fa-shield-heart"></i> OpenEvidence</div>
+            <div class="chip"><i class="fa-solid fa-notes-medical"></i> تثقيف عام فقط</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="box">
+            <strong id="govern">حوكمة وأمان</strong>
+            <div class="chip"><i class="fa-solid fa-user-shield"></i> لا PHI بالمرحلة الأولى</div>
+            <div class="chip"><i class="fa-solid fa-file-shield"></i> سياسة “مسموح/ممنوع”</div>
+          </div>
+          <div class="arrow"><i class="fa-solid fa-arrow-left-long"></i></div>
+          <div class="box">
+            <strong id="observ">المراقبة والتحسين</strong>
+            <div class="chip"><i class="fa-solid fa-gauge-high"></i> مقاييس أداء ورضا</div>
+            <div class="chip"><i class="fa-solid fa-rotate"></i> تحسين أسبوعي</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0" id="kpiTitle">المؤشرات الرئيسة (KPIs)</h3>
+        <div class="metric">
+          <i class="fa-solid fa-bolt-lightning" style="color:var(--ok)"></i>
+          <div>
+            <div><strong id="m1">زمن الاستجابة &lt; 2 ثانية</strong></div>
+            <div class="bar"><span style="width:0%"></span></div>
+          </div>
+        </div>
+        <div class="metric">
+          <i class="fa-solid fa-circle-down" style="color:#7ad3ff"></i>
+          <div>
+            <div><strong id="m2">خفض التذاكر المتكررة ≥ 40%</strong></div>
+            <div class="bar"><span style="width:0%"></span></div>
+          </div>
+        </div>
+        <div class="metric">
+          <i class="fa-solid fa-circle-check" style="color:#ffd86e"></i>
+          <div>
+            <div><strong id="m3">دقة الإجابات ≥ 90% (تدقيق شهري)</strong></div>
+            <div class="bar"><span style="width:0%"></span></div>
+          </div>
+        </div>
+        <div class="metric">
+          <i class="fa-solid fa-face-smile" style="color:#b8ffcc"></i>
+          <div>
+            <div><strong id="m4">رضا المستخدمين ≥ 85%</strong></div>
+            <div class="bar"><span style="width:0%"></span></div>
+          </div>
+        </div>
+        <div class="callout" style="margin-top:12px" id="kpiNote">
+          جميع المقاييس تُعرض في لوحة تنفيذية أسبوعية مع توصيات تحسين.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= خارطة الطريق ======= -->
+  <section id="roadmap">
+    <div class="section-title"><div class="dot"></div><div id="roadTitle">خارطة الطريق – 90 يوم</div></div>
+    <div class="timeline">
+      <div class="step">
+        <div class="num">1</div>
+        <h4 id="r1h">الأسبوع 1–2</h4>
+        <p id="r1">تجهيز المحتوى الإداري (سياسات/نماذج) + ضبط المعرفة الطبية العامة + تصميم الهوية والواجهة.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h4 id="r2h">الأسبوع 3–4</h4>
+        <p id="r2">الربط بـ Humain (أساسي) + إعداد التكامل الداعم GPT + سياسة الإجابات ونطاقها.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h4 id="r3h">الأسبوع 5–8</h4>
+        <p id="r3">تجارب مغلقة (HR + عيادات مختارة) + قياس جودة الردود + تحسينات أسبوعية.</p>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <h4 id="r4h">الأسبوع 9–12</h4>
+        <p id="r4">إطلاق تجريبي داخلي + لوحة تنفيذية + تقرير شهري للإدارة العليا.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= الديمو ======= -->
+  <section id="demo">
+    <div class="section-title"><div class="dot"></div><div id="demoTitle">عرض تجريبي سريع</div></div>
+    <div class="demo">
+      <div class="card">
+        <div class="chat" id="chatBox" aria-live="polite">
+          <div class="bubble">👋 أهلاً بك! أنا <strong>عزّام</strong> — اسألني إداريًا أو طبيًا (معلومات عامة).</div>
+          <div class="bubble">🔒 <strong>سياسة الأمان:</strong> لا تدخل بيانات شخصية صحية. للإسعاف اتصل بـ 997.</div>
+        </div>
+        <div class="input-row" style="margin-top:10px">
+          <input class="input" id="chatInput" placeholder="اكتب سؤالك هنا..." />
+          <button class="btn primary" id="sendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+        <small class="mono" id="demoFoot" style="display:block;margin-top:6px">
+          * المسار الإداري يُوجّه لـ Humain (أساسي) مع دعم GPT، والمسار الطبي لـ OpenEvidence (معلومات عامة).
+        </small>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0" id="handOffTitle">متى نحوّل للخط البشري؟</h3>
+        <ul class="list" style="margin-top:8px">
+          <li><i class="fa-solid fa-heart-pulse"></i><span id="h1">طوارئ أو أعراض حرجة → تحويل فوري.</span></li>
+          <li><i class="fa-solid fa-file-signature"></i><span id="h2">طلبات رسمية تتطلب صلاحيات (مثل تحديث بيانات وظيفية).</span></li>
+          <li><i class="fa-solid fa-user-lock"></i><span id="h3">أي طلب يتضمن بيانات شخصية أو حساسة.</span></li>
+        </ul>
+        <div class="divider"></div>
+        <h4 id="readiness">جاهزية الإطلاق التجريبي</h4>
+        <div class="metric"><i class="fa-solid fa-database"></i><div><div id="rd1">قاعدة المعرفة الإدارية</div><div class="bar"><span style="width:0%"></span></div></div></div>
+        <div class="metric"><i class="fa-solid fa-stethoscope"></i><div><div id="rd2">المحتوى الطبي العام</div><div class="bar"><span style="width:0%"></span></div></div></div>
+        <div class="metric"><i class="fa-solid fa-sitemap"></i><div><div id="rd3">التكاملات والمحرك</div><div class="bar"><span style="width:0%"></span></div></div></div>
+        <div class="metric"><i class="fa-solid fa-shield"></i><div><div id="rd4">الحوكمة والضوابط</div><div class="bar"><span style="width:0%"></span></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= الحوكمة والمخاطر ======= -->
+  <section id="gov">
+    <div class="section-title"><div class="dot"></div><div id="govTitle">الحوكمة وحماية البيانات</div></div>
+    <div class="risk">
+      <div class="card">
+        <h3 style="margin-top:0" id="govH">ضوابط المرحلة الأولى</h3>
+        <ul class="list">
+          <li><i class="fa-solid fa-user-shield"></i><span id="g1">لا يتم قبول بيانات شخصية صحية (PHI) في واجهة الديمو.</span></li>
+          <li><i class="fa-solid fa-link-slash"></i><span id="g2">لا تكاملات حساسة قبل إقرار مسارات الاعتماد الداخلي.</span></li>
+          <li><i class="fa-solid fa-shield-heart"></i><span id="g3">المحتوى الطبي تثقيفي عام مع إخلاء مسؤولية واضح.</span></li>
+          <li><i class="fa-solid fa-clipboard-check"></i><span id="g4">مراجعة أسبوعية للمعرفة + قائمة “مسموح/ممنوع”.</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0" id="riskH">المخاطر والتخفيف</h3>
+        <ul class="list">
+          <li><i class="fa-solid fa-triangle-exclamation" style="color:#ffd86e"></i><span id="rsk1">إجابات غير دقيقة → تدقيق دوري + تحسين معرفي.</span></li>
+          <li><i class="fa-solid fa-people-arrows" style="color:#9ad3ff"></i><span id="rsk2">ضعف التبني → تدريب مختصر + مواد تعريفية وQR.</span></li>
+          <li><i class="fa-solid fa-gears" style="color:#b8ffcc"></i><span id="rsk3">تعقيد التكاملات لاحقًا → تصميم معياري تدريجي.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= الأسئلة الشائعة والختام ======= -->
+  <section id="faq">
+    <div class="section-title"><div class="dot"></div><div id="faqTitle">أسئلة سريعة</div></div>
+    <div class="grid-3">
+      <div class="card">
+        <h4 id="q1h">هل يمكن ربط “موعدي”؟</h4>
+        <p id="q1">مبدئيًا: لا نتعامل مع بيانات شخصية. لاحقًا يمكن الدراسة بعد إقرار الحوكمة.</p>
+      </div>
+      <div class="card">
+        <h4 id="q2h">كم لغة؟</h4>
+        <p id="q2">النسخة الحالية: عربي/إنجليزي. الخطة: 5 لغات (إضافة الأردية والفرنسية والإسبانية).</p>
+      </div>
+      <div class="card">
+        <h4 id="q3h">ماذا سنربح فورًا؟</h4>
+        <p id="q3">خفض الضغط على القنوات التقليدية، توحيد المعرفة، ورفع سرعة الخدمة ورضا المستخدمين.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= FOOTER ======= -->
+  <footer>
+    <div class="footer-wrap">
+      <div class="mini">
+        <span class="dot-s"></span>
+        <strong id="footDept">تخطيط الموارد البشرية</strong>
+        <span>—</span>
+        <span id="footNote">عرض تنفيذي لمبادرة “عزّام – مساعد المستشفى الذكي”.</span>
+      </div>
+      <div class="mini">
+        <i class="fa-solid fa-shield"></i>
+        <span id="disclaimer">تنبيه: هذا العرض تجريبي؛ المحتوى الطبي يُقدَّم للتثقيف العام ولا يُعد بديلاً عن الاستشارة الطبية.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======= FLOATING WIDGET (Azzam) ======= -->
+  <div class="widget" id="widget">
+    <div class="panel">
+      <h4><i class="fa-solid fa-robot"></i> <span id="wTitle">عزّام – سألني الآن</span></h4>
+      <small id="wSub">Humain (أساسي) + GPT (داعم) • لا تدخل بيانات شخصية</small>
+      <div class="chat-mini" id="miniChat">
+        <div class="bubble">👋 مرحبًا! كيف أقدر أساعدك؟</div>
+      </div>
+      <div class="mini-input-row">
+        <input class="mini-input" id="miniInput" placeholder="مثال: آلية طلب الإجازة السنوية" />
+        <button class="btn" id="miniSend"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+    <button class="fab" id="fab" aria-label="فتح عزّام">ع</button>
+  </div>
+
+  <script>
+    // ======= Language Packs (AR/EN) =======
+    const L = {
+      ar:{
+        heroTitle:"عزّام – واجهة موحّدة للإجابات الإدارية والطبية الموثوقة",
+        heroTag:"محرك سعودي (هيوماين) متكامل مع مصادر طبية موثوقة (OpenEvidence) وتكامل داعم مع GPT، لرفع كفاءة الخدمة وتقليل الضغط وتحسين تجربة المريض والموظف.",
+        heroCallout:"إطلاق تجريبي داخلي خلال 90 يومًا مع لوحة مؤشرات تنفيذية ومراجعات أسبوعية لضمان الدقة والحوكمة.",
+        kpi1:"زمن الاستجابة المستهدف",
+        kpi2:"خفض الاستفسارات المتكررة",
+        kpi3:"رضا المستخدمين المستهدف",
+        engineTitle:"المحركات والتكاملات",
+        engine1:"مسار إداري يجيب على سياسات الإجازات والعقود والنماذج ومباشرة الموظف.",
+        engine2:"مسار طبي يقدّم معلومات عامة موثوقة (لا تشخيص فردي).",
+        engine3:"حوكمة صارمة: لا بيانات صحية شخصية في المرحلة الأولى + إخلاء مسؤولية طبي.",
+        engine4:"هندسة معيارية تسمح بالتوسع (موعدي والأنظمة الداخلية لاحقًا).",
+        engineFoot:"تم إعداد واجهة العرض لتتماشى مع هوية \"الصحة القابضة\" وتوجهات التحول الصحي.",
+        probTitle:"المشكلة الحالية",
+        p1h:"تكرار الأسئلة", p1:"تتكرر استفسارات الموظفين والمرضى عن نفس المعلومات، ما يستهلك وقت الفرق ويشتت القنوات.",
+        p2h:"تفاوت الدقة والسرعة", p2:"مصادر متفرقة وإجابات غير موحّدة تؤثر على جودة الخدمة والرضا.",
+        p3h:"ضغط تشغيلي", p3:"تكدس الاتصالات والبريد على الأسئلة المتكررة بدلًا من الحالات ذات الأولوية.",
+        solTitle:"الحل المقترح",
+        s1h:"مساعد ذكي موحّد", s1:"واجهة واحدة تحوّل أي سؤال إلى إجابة موثوقة فوريًا (إداري + طبي).",
+        s2h:"محرك سعودي + تكامل داعم", s2:"Humain كمحرك أساسي، مع تكامل داعم GPT لضمان جودة الفهم اللغوي والتغطية.",
+        s3h:"قياس وتحسين مستمر", s3:"لوحة مؤشرات تنفيذية، وتجارب مغلقة، وتحديثات أسبوعية للمعرفة.",
+        archTitle:"المعمارية (مختصرة)",
+        uiLayer:"واجهة المستخدم", route:"موجه الأسئلة (Router)",
+        admin:"المسار الإداري", medical:"المسار الطبي",
+        govern:"حوكمة وأمان", observ:"المراقبة والتحسين",
+        kpiTitle:"المؤشرات الرئيسة (KPIs)",
+        m1:"زمن الاستجابة < 2 ثانية", m2:"خفض التذاكر المتكررة ≥ 40%",
+        m3:"دقة الإجابات ≥ 90% (تدقيق شهري)", m4:"رضا المستخدمين ≥ 85%",
+        kpiNote:"جميع المقاييس تُعرض في لوحة تنفيذية أسبوعية مع توصيات تحسين.",
+        roadTitle:"خارطة الطريق – 90 يوم",
+        r1h:"الأسبوع 1–2", r1:"تجهيز المحتوى الإداري (سياسات/نماذج) + ضبط المعرفة الطبية العامة + تصميم الهوية والواجهة.",
+        r2h:"الأسبوع 3–4", r2:"الربط بـ Humain (أساسي) + إعداد التكامل الداعم GPT + سياسة الإجابات ونطاقها.",
+        r3h:"الأسبوع 5–8", r3:"تجارب مغلقة (HR + عيادات مختارة) + قياس جودة الردود + تحسينات أسبوعية.",
+        r4h:"الأسبوع 9–12", r4:"إطلاق تجريبي داخلي + لوحة تنفيذية + تقرير شهري للإدارة العليا.",
+        demoTitle:"عرض تجريبي سريع",
+        demoFoot:"* المسار الإداري يُوجّه لـ Humain (أساسي) مع دعم GPT، والمسار الطبي لـ OpenEvidence (معلومات عامة).",
+        handOffTitle:"متى نحوّل للخط البشري؟",
+        h1:"طوارئ أو أعراض حرجة → تحويل فوري.",
+        h2:"طلبات رسمية تتطلب صلاحيات (مثل تحديث بيانات وظيفية).",
+        h3:"أي طلب يتضمن بيانات شخصية أو حساسة.",
+        readiness:"جاهزية الإطلاق التجريبي",
+        rd1:"قاعدة المعرفة الإدارية", rd2:"المحتوى الطبي العام", rd3:"التكاملات والمحرك", rd4:"الحوكمة والضوابط",
+        govTitle:"الحوكمة وحماية البيانات",
+        govH:"ضوابط المرحلة الأولى",
+        g1:"لا يتم قبول بيانات شخصية صحية (PHI) في واجهة الديمو.",
+        g2:"لا تكاملات حساسة قبل إقرار مسارات الاعتماد الداخلي.",
+        g3:"المحتوى الطبي تثقيفي عام مع إخلاء مسؤولية واضح.",
+        g4:"مراجعة أسبوعية للمعرفة + قائمة “مسموح/ممنوع”.",
+        riskH:"المخاطر والتخفيف",
+        rsk1:"إجابات غير دقيقة → تدقيق دوري + تحسين معرفي.",
+        rsk2:"ضعف التبني → تدريب مختصر + مواد تعريفية وQR.",
+        rsk3:"تعقيد التكاملات لاحقًا → تصميم معياري تدريجي.",
+        faqTitle:"أسئلة سريعة",
+        q1h:"هل يمكن ربط “موعدي”؟", q1:"مبدئيًا: لا نتعامل مع بيانات شخصية. لاحقًا يمكن الدراسة بعد إقرار الحوكمة.",
+        q2h:"كم لغة؟", q2:"النسخة الحالية: عربي/إنجليزي. الخطة: 5 لغات (إضافة الأردية والفرنسية والإسبانية).",
+        q3h:"ماذا سنربح فورًا؟", q3:"خفض الضغط على القنوات التقليدية، توحيد المعرفة، ورفع سرعة الخدمة ورضا المستخدمين.",
+        footDept:"تخطيط الموارد البشرية",
+        footNote:"عرض تنفيذي لمبادرة “عزّام – مساعد المستشفى الذكي”.",
+        disclaimer:"تنبيه: هذا العرض تجريبي؛ المحتوى الطبي يُقدَّم للتثقيف العام ولا يُعد بديلاً عن الاستشارة الطبية.",
+        wTitle:"عزّام – سألني الآن",
+        wSub:"Humain (أساسي) + GPT (داعم) • لا تدخل بيانات شخصية"
+      },
+      en:{
+        heroTitle:"Azzam – Unified Answers for Administrative & Medical Queries",
+        heroTag:"Saudi engine (Humain) integrated with trusted medical sources (OpenEvidence) and GPT as a supportive hybrid, boosting service quality and reducing operational load.",
+        heroCallout:"Internal pilot in 90 days with an executive dashboard and weekly reviews for accuracy & governance.",
+        kpi1:"Target response time", kpi2:"Reduce repetitive inquiries", kpi3:"Target user satisfaction",
+        engineTitle:"Engines & Integrations",
+        engine1:"Administrative path answers leaves, contracts, forms, and onboarding FAQs.",
+        engine2:"Medical path provides reliable general education (no individual diagnosis).",
+        engine3:"Strict governance: No PHI in phase 1 + clear medical disclaimer.",
+        engine4:"Modular architecture for future expansion (Mawid & internal systems).",
+        engineFoot:"Interface aligned with Health Holding identity and national transformation.",
+        probTitle:"The Current Problem",
+        p1h:"Repeated Questions", p1:"Employees and patients repeatedly ask the same questions, draining team time and channels.",
+        p2h:"Inconsistent Speed & Accuracy", p2:"Scattered sources and unstandardized answers affect quality and satisfaction.",
+        p3h:"Operational Load", p3:"Calls and emails pile up with repetitive inquiries instead of high-priority cases.",
+        solTitle:"Proposed Solution",
+        s1h:"Unified Smart Assistant", s1:"One interface turns any question into a trustworthy answer (Admin + Medical).",
+        s2h:"Saudi Engine + Hybrid Support", s2:"Humain as the primary engine, with GPT support for language understanding & coverage.",
+        s3h:"Continuous Measurement & Improvement", s3:"Executive KPIs, closed pilots, and weekly knowledge updates.",
+        archTitle:"Architecture (Brief)",
+        uiLayer:"User Interface", route:"Question Router",
+        admin:"Administrative Path", medical:"Medical Path",
+        govern:"Governance & Safety", observ:"Observability & Improvement",
+        kpiTitle:"Key Performance Indicators (KPIs)",
+        m1:"Response time < 2s", m2:"Repetitive tickets ↓ ≥ 40%",
+        m3:"Answer accuracy ≥ 90% (monthly audits)", m4:"User satisfaction ≥ 85%",
+        kpiNote:"All metrics appear on a weekly exec dashboard with recommendations.",
+        roadTitle:"90-Day Roadmap",
+        r1h:"Weeks 1–2", r1:"Prepare admin content (policies/forms), medical knowledge curation, and UI identity.",
+        r2h:"Weeks 3–4", r2:"Integrate Humain (primary) + configure GPT support and answer policies.",
+        r3h:"Weeks 5–8", r3:"Closed pilots (HR & selected clinics), measure quality, weekly improvements.",
+        r4h:"Weeks 9–12", r4:"Internal pilot launch + exec dashboard + monthly report.",
+        demoTitle:"Quick Demo",
+        demoFoot:"* Admin path goes to Humain (primary) with GPT support; medical path uses OpenEvidence (general info).",
+        handOffTitle:"When do we hand off to humans?",
+        h1:"Emergencies or critical symptoms → immediate handoff.",
+        h2:"Official requests that require privileges (e.g., HR data updates).",
+        h3:"Any request containing personal or sensitive data.",
+        readiness:"Pilot Readiness",
+        rd1:"Admin knowledge base", rd2:"General medical content", rd3:"Integrations & engine", rd4:"Governance & controls",
+        govTitle:"Governance & Data Protection",
+        govH:"Phase-1 Controls",
+        g1:"No PHI in the demo interface.",
+        g2:"No sensitive integrations before internal approvals.",
+        g3:"Medical content is general education with clear disclaimer.",
+        g4:"Weekly knowledge review + allow/deny rules.",
+        riskH:"Risks & Mitigations",
+        rsk1:"Inaccurate answers → periodic audits + knowledge tuning.",
+        rsk2:"Low adoption → quick training + QR materials.",
+        rsk3:"Integration complexity later → modular gradual design.",
+        faqTitle:"Quick FAQs",
+        q1h:"Can we integrate Mawid?", q1:"Initially: no personal data. Later possible after governance approval.",
+        q2h:"How many languages?", q2:"Current: AR/EN. Plan: 5 languages (adding Urdu, French, Spanish).",
+        q3h:"Immediate value?", q3:"Reduce load on traditional channels, standardize knowledge, and improve speed & satisfaction.",
+        footDept:"HR Planning",
+        footNote:"Executive pitch for “Azzam – Smart Hospital Assistant”.",
+        disclaimer:"Note: Demo only; medical content is educational and not a substitute for clinical advice.",
+        wTitle:"Azzam – Ask me now",
+        wSub:"Humain (Primary) + GPT (Support) • No personal data"
+      }
+    };
+    let currentLang = 'ar';
+
+    // ======= Language Toggle =======
+    const mapIds = [
+      'heroTitle','heroTag','heroCallout','kpi1','kpi2','kpi3',
+      'engineTitle','engine1','engine2','engine3','engine4','engineFoot',
+      'probTitle','p1h','p1','p2h','p2','p3h','p3',
+      'solTitle','s1h','s1','s2h','s2','s3h','s3',
+      'archTitle','uiLayer','route','admin','medical','govern','observ',
+      'kpiTitle','m1','m2','m3','m4','kpiNote',
+      'roadTitle','r1h','r1','r2h','r2','r3h','r3','r4h','r4',
+      'demoTitle','handOffTitle','h1','h2','h3','readiness','rd1','rd2','rd3','rd4',
+      'govTitle','govH','g1','g2','g3','g4','riskH','rsk1','rsk2','rsk3',
+      'faqTitle','q1h','q1','q2h','q2','q3h','q3',
+      'footDept','footNote','disclaimer','wTitle','wSub'
+    ];
+    const langToggleBtn = document.getElementById('langToggle');
+    langToggleBtn.addEventListener('click', () => {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      const pack = L[currentLang];
+      mapIds.forEach(id => { const el = document.getElementById(id); if(el && pack[id]) el.innerText = pack[id]; });
+      document.documentElement.dir = (currentLang === 'ar') ? 'rtl' : 'ltr';
+      document.documentElement.lang = currentLang;
+      langToggleBtn.innerText = (currentLang === 'ar') ? 'EN' : 'ع';
+      document.getElementById('chatInput').placeholder = (currentLang === 'ar') ? 'اكتب سؤالك هنا...' : 'Type your question...';
+      document.getElementById('miniInput').placeholder = (currentLang === 'ar') ? 'مثال: آلية طلب الإجازة السنوية' : 'e.g., Annual leave process';
+      // Update demo footnote
+      const df = document.getElementById('demoFoot');
+      df.innerText = L[currentLang].demoFoot;
+    });
+
+    // ======= Counters =======
+    function animateCounters(){
+      document.querySelectorAll('.count').forEach(el=>{
+        const to = parseInt(el.dataset.to,10) || 0;
+        const dur = 1000;
+        const start = performance.now();
+        function step(t){
+          const p = Math.min(1,(t-start)/dur);
+          el.innerText = Math.round(p*to);
+          if(p<1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+    // Progress bars
+    function fillBars(){
+      document.querySelectorAll('.bar > span').forEach((span,i)=>{
+        const targets = [92,84,88,90]; // readiness bars
+        const t = targets[i%targets.length];
+        setTimeout(()=>{ span.style.width = t+'%'; }, 200+ i*120);
+      });
+    }
+
+    // ======= Demo Chat (Simulated) =======
+    const chatBox = document.getElementById('chatBox');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function addBubble(text, me=false){
+      const b = document.createElement('div');
+      b.className = 'bubble'+(me?' me':'');
+      b.innerHTML = text;
+      chatBox.appendChild(b);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function routeAndAnswer(q){
+      // Very simple classifier for demo: Arabic keywords
+      const adminKeys = ['إجاز', 'عقد', 'نموذج', 'مباشر', 'موارد', 'دوام', 'ترقية', 'بدل', 'تعريف'];
+      const medicalKeys = ['دواء', 'أعراض', 'تحليل', 'موعد', 'سكر', 'ضغط', 'قلب', 'صداع', 'حساسية'];
+      const isAdmin = adminKeys.some(k=>q.includes(k));
+      const isMedical = medicalKeys.some(k=>q.includes(k));
+
+      if(isAdmin){
+        const txt = (currentLang==='ar')
+          ? '📁 مسار إداري (Humain + GPT): لمعلومات الإجازات والعقود والنماذج، راجع دليل الموارد البشرية أو اطلب النموذج المناسب. هل تريد خطوات طلب إجازة؟'
+          : '📁 Administrative path (Humain + GPT): For leaves, contracts, and forms. Would you like the steps for annual leave request?';
+        addBubble(txt);
+      }else if(isMedical){
+        const txt = (currentLang==='ar')
+          ? '🩺 مسار طبي (OpenEvidence): أقدّم تثقيفًا عامًا فقط. للأعراض الحرجة اتصل بالطوارئ 997. ما الموضوع الطبي الذي تود معرفته (عام)؟'
+          : '🩺 Medical path (OpenEvidence): I provide general education only. For emergencies call 997. Which general topic would you like to know about?';
+        addBubble(txt);
+      }else{
+        const txt = (currentLang==='ar')
+          ? '🔎 تحليل السؤال... هل سؤالك إداري أم طبي (معلومة عامة)؟'
+          : '🔎 Analyzing... Is your question administrative or medical (general info)?';
+        addBubble(txt);
+      }
+    }
+
+    sendBtn.addEventListener('click', ()=>{
+      const v = chatInput.value.trim();
+      if(!v) return;
+      addBubble(v, true);
+      chatInput.value = '';
+      setTimeout(()=>routeAndAnswer(v), 500);
+    });
+    chatInput.addEventListener('keydown', e=>{
+      if(e.key==='Enter'){ sendBtn.click(); }
+    });
+
+    // ======= Floating Widget =======
+    const widget = document.getElementById('widget');
+    const fab = document.getElementById('fab');
+    const miniChat = document.getElementById('miniChat');
+    const miniInput = document.getElementById('miniInput');
+    const miniSend = document.getElementById('miniSend');
+
+    fab.addEventListener('click', ()=>{
+      widget.classList.toggle('open');
+    });
+    function miniAdd(text, me=false){
+      const b = document.createElement('div');
+      b.className = 'bubble'+(me?' me':'');
+      b.innerHTML = text;
+      miniChat.appendChild(b);
+      miniChat.scrollTop = miniChat.scrollHeight;
+    }
+    miniSend.addEventListener('click', ()=>{
+      const v = miniInput.value.trim();
+      if(!v) return;
+      miniAdd(v, true); miniInput.value='';
+      setTimeout(()=>{
+        const txt = (currentLang==='ar')
+          ? '🤖 أنا نسخة تجريبية. للمعلومات الإدارية العامة → Humain + GPT. للمعلومات الطبية العامة → OpenEvidence.'
+          : '🤖 I\'m a demo. Admin info → Humain + GPT. General medical info → OpenEvidence.';
+        miniAdd(txt);
+      }, 450);
+    });
+    miniInput.addEventListener('keydown', e=>{
+      if(e.key==='Enter'){ miniSend.click(); }
+    });
+
+    // ======= On Load =======
+    window.addEventListener('load', ()=>{
+      animateCounters();
+      fillBars();
+      // Fill KPI progress bars in KPIs card as well
+      const progBars = document.querySelectorAll('#arch .card .bar > span');
+      const targets = [96,72,90,86];
+      progBars.forEach((s,i)=> setTimeout(()=> s.style.width = targets[i]+'%', 300+i*140));
+    });
+
+    // Accessibility: keyboard toggle for widget
+    fab.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter' || e.key===' '){ e.preventDefault(); widget.classList.toggle('open'); }
+    });
+  </script>
+</body>
+</html>
